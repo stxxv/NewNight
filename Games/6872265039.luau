@@ -1,4 +1,4 @@
-local Night = getgenv().Night
+--[[local Night = getgenv().Night
 local Windows = Night.UIData
 
 local Players: Players = Night.cloneref(game:GetService("Players"))
@@ -37,4 +37,4 @@ local GameData = {
             end
         end
     })
-end)();
+end)();]]

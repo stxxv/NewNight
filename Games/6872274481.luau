@@ -23,37 +23,35 @@ local Bundler = loadstring(game:HttpGet('https://gitlab.com/stxvv/bedwarsdeps/-/
 
 local GameData = {
     Utils = {
-        Remotes = require(ReplicatedStorage.TS.remotes).default.Client,
-        Network = require(LocalPlayer.PlayerScripts.TS.lib.network),
-        DamageTypes = require(ReplicatedStorage.TS.damage["damage-type"]).DamageType,
-        ItemMeta = require(ReplicatedStorage.TS.item["item-meta"]).items,
-        Store = require(LocalPlayer.PlayerScripts.TS.ui.store).ClientStore,
-        InventoryUtil = require(ReplicatedStorage.TS.inventory["inventory-util"]).InventoryUtil,
-        ViewmodelController = Knit.Controllers.ViewmodelController,
-        MatchStates = require(ReplicatedStorage.TS.match["match-state"]).MatchState,
-        Animation = require(ReplicatedStorage.rbxts_include.node_modules["@easy-games"]["game-core"].out).AnimationUtil,
-        AnimationType = require(ReplicatedStorage.TS.animation["animation-type"]).AnimationType,
-        ProdAnimations = require(ReplicatedStorage.TS.animation.definitions["prod-animations"]).ProdAnimations,
+        Remotes = Bundler:GetMain('Client'),
+        Network = Bundler:GetMain('Network'),
+        DamageTypes = Bundler:GetMeta('DamageTypes'),
+        ItemMeta = Bundler:GetMeta('ItemMeta'),
+        Store = Bundler:GetMain('Store'),
+        InventoryUtil = Bundler:GetMain('Inventory').InventoryUtil,
+        ViewmodelController = Bundler:GetController('ViewmodelController'),
+        MatchStates = Bundler:GetMeta('MatchStates'),
+        Animation = Bundler:GetController('AnimationUtil'),
+        AnimationType = Bundler:GetMeta('AnimationType'),
+        ProdAnimations = Bundler:GetMeta('ProdAnimations').ProdAnimations,
         BlockEngine = Bundler:GetMain('BlockEngine'),
-        Sprint = Knit.Controllers.SprintController,
-        Knockback = require(ReplicatedStorage.TS.damage["knockback-util"]).KnockbackUtil,
-        Chest = Knit.Controllers.ChestController,
-        App = Flamework.resolveDependency("@easy-games/game-core:client/controllers/app-controller@AppController"),
-        Party = Flamework.resolveDependency("@easy-games/lobby:client/controllers/party-controller@PartyController"),
-        AppIds = require(LocalPlayer.PlayerScripts.TS.ui.types["app-config"]).BedwarsAppIds,
-        Projectile = Knit.Controllers.ProjectileController,
-        Sound = require(ReplicatedStorage.rbxts_include.node_modules["@easy-games"]["game-core"].out).SoundManager,
-        ProjMeta = require(ReplicatedStorage.TS.projectile["projectile-meta"]).ProjectileMeta,
-        GameQuery = require(ReplicatedStorage.rbxts_include.node_modules["@easy-games"]["game-core"].out.shared["game-world-query"]["game-query-util"]).GameQueryUtil,
-        TeamUpgradesController = Knit.Controllers.TeamUpgradeController,
-        TeamUpgradeMeta = debug.getupvalue(require(ReplicatedStorage.TS.games.bedwars["team-upgrade"]["team-upgrade-meta"]).getTeamUpgradeMetaForQueue, 2),
-        Shop = require(ReplicatedStorage.TS.games.bedwars.shop["bedwars-shop"]).BedwarsShop.ShopItems,
-        QueueController = Knit.Controllers.QueueController,
-        ClawHandController = Knit.Controllers.SummonerClawHandController,
-        SwordController = Knit.Controllers.SwordController,
-        SummonerKitBalance = require(ReplicatedStorage.TS.games.bedwars.kit.kits.summoner["summoner-kit-balance"]).SummonerKitBalance,
-        AbilityController = Flamework.resolveDependency("@easy-games/game-core:client/controllers/ability/ability-controller@AbilityController"),
-        GameSound = require(ReplicatedStorage.TS.sound['game-sound']).GameSound
+        Sprint = Bundler:GetController('Sprint'),
+        Knockback = Bundler:GetController('KnockbackUtil'),
+        Chest = Bundler:GetController('ChestController'),
+        App = Bundler:GetController('AppController'),
+        AppIds = Bundler:GetMeta('AppIds'),
+        Sound = Bundler:GetController('SoundManager'),
+        ProjMeta = Bundler:GetMeta('ProjectileMeta'),
+        GameQuery = Bundler:GetController('GameQuery'),
+        TeamUpgradesController = Bundler:GetController('TeamUpgradeController'),
+        TeamUpgradeMeta = Bundler:GetMeta('TeamUpgradeMeta'),
+        Shop = Bundler:GetMeta('Shop'),
+        QueueController = Bundler:GetController('QueueController'),
+        ClawHandController = Bundler:GetController('ClawController'),
+        SwordController = Bundler:GetController('SwordController'),
+        SummonerKitBalance = Bundler:GetMeta('SummonerKitBalance'),
+        AbilityController = Bundler:GetController('AbilityController'),
+        GameSound = Bundler:GetMeta('GameSound')
     },
     Events = {
         Damage = Instance.new("BindableEvent"),
@@ -3240,24 +3238,20 @@ end)();
 end)();
 
 (function()
-    local OldApply = nil
     local KnockbackValue = 0
+    local Base, Upward = ReplicatedStorage.TS.damage['knockback-util']:GetAttribute('ConstantManager_kbDirectionStrength'), ReplicatedStorage.TS.damage['knockback-util']:GetAttribute('ConstantManager_kbUpwardStrength')
+    local Scale = KnockbackValue / 10
 
     local Knockback = Windows.Movement:CreateModule({
         Name = "Knockback",
         Flag = "KnockbackChanger",
         CallingFunction = function(self, enabled: boolean) 
             if enabled then
-                OldApply = GameData.Utils.Knockback.applyKnockback
-                GameData.Utils.Knockback.applyKnockback = function(Part: BasePart, RealKnockback: number, ...)
-                    if KnockbackValue == 0 then return end
-
-                    return OldApply(Part, KnockbackValue, ...)
-                end
+                ReplicatedStorage.TS.damage['knockback-util']:SetAttribute('ConstantManager_kbDirectionStrength', Base * Scale)
+                ReplicatedStorage.TS.damage['knockback-util']:SetAttribute('ConstantManager_kbUpwardStrength', Upward * Scale)
             else
-                if OldApply then
-                    GameData.Utils.Knockback.applyKnockback = OldApply
-                end
+                ReplicatedStorage.TS.damage['knockback-util']:SetAttribute('ConstantManager_kbDirectionStrength', Base)
+                ReplicatedStorage.TS.damage['knockback-util']:SetAttribute('ConstantManager_kbUpwardStrength', Upward)
             end
         end
     })
@@ -3270,6 +3264,11 @@ end)();
         Default = 0,
         CallingFunction = function(self, value: number)
             KnockbackValue = value
+
+            if Knockback.Enabled then
+                ReplicatedStorage.TS.damage['k'nockback-util']:SetAttribute('ConstantManager_kbDirectionStrength', Base * Scale)
+                ReplicatedStorage.TS.damage['knockback-util']:SetAttribute('ConstantManager_kbUpwardStrength', Upward * Scale)
+            end
         end
     })
 end)();
@@ -3740,7 +3739,7 @@ end)();
     })
 end)();
 
-(function()
+--[[(function()
     local ProjAimbotData = {
         Settings = {
             FOV = false,
@@ -4015,7 +4014,7 @@ end)();
             ProjAimbotData.Settings.Blacklisted = Separate(value)
         end
     })
-end)();
+end)();]]
 
 (function()
     local ProjectileAura = {
@@ -4035,14 +4034,10 @@ end)();
             Delays = {},
             Projectiles = {arrow = true, snowball = true},
             RayParams = RaycastParams.new(),
-            Offset = {RelX = 0, RelY = 0, RelZ = 0},
+            Offset = {RelX = ReplicatedStorage.TS.combat['projectile-util']:GetAttribute('ConstantManager_RelX'), RelY = ReplicatedStorage.TS.combat['projectile-util']:GetAttribute('ConstantManager_RelY'), RelZ = ReplicatedStorage.TS.combat['projectile-util']:GetAttribute('ConstantManager_RelZ')},
             Switching = false
         }
     }
-
-    pcall(function()
-        ProjectileAura.Data.Offset = debug.getupvalue(GameData.Utils.Projectile.enableBeam, 8) or ProjectileAura.Data.Offset
-    end)
 
     ProjectileAura.Data.RayParams.RespectCanCollide = true
     ProjectileAura.Data.RayParams.FilterType = Enum.RaycastFilterType.Include
@@ -4401,13 +4396,13 @@ end)();
 
         ContextActionService:UnbindAction("NightLongJumpMovementLock")
 
-        pcall(function()
+        --[[pcall(function()
             if State.Controls then
                 State.Controls:Enable()
             else
                 require(LocalPlayer.PlayerScripts:WaitForChild("PlayerModule")):GetControls():Enable()
             end
-        end)
+        end)]]
 
         if Humanoid then
             Humanoid.WalkSpeed = State.OldWalkSpeed or 16
@@ -4443,11 +4438,11 @@ end)();
                 unpack(MovementActions)
             )
 
-            pcall(function()
+            --[[pcall(function()
                 local Controls = require(LocalPlayer.PlayerScripts:WaitForChild("PlayerModule")):GetControls()
                 Controls:Disable()
                 State.Controls = Controls
-            end)
+            end)]]
 
             if Humanoid then
                 State.OldWalkSpeed = Humanoid.WalkSpeed
@@ -5474,9 +5469,9 @@ end)();
             })
         end
         
-        if StaffDetectorData.Settings.Party and GameData.Utils.Party then
+        --[[if StaffDetectorData.Settings.Party and GameData.Utils.Party then
             GameData.Utils.Party:leaveParty()
-        end
+        end]]
         
         if StaffDetectorData.Settings.Mode == "Uninject" and Assets.Functions then
             Assets.Functions:Uninject()
@@ -5674,17 +5669,17 @@ end)();
         end
     })
 
-    StaffDetector:MiniToggle({
+    --[[StaffDetector:MiniToggle({
         Name = "Leave Party",
         Flag = "StaffDetectorParty",
         Default = true,
         CallingFunction = function(self, value: boolean)
             StaffDetectorData.Settings.Party = value
         end
-    })
+    })]]
 end)();
 
-(function()
+--[[(function()
     local Restore = {}
     Windows.Utility:CreateModule({
         Name = "Anti AFK",
@@ -5723,7 +5718,7 @@ end)();
             end
         end
     })
-end)();
+end)();]]
 
 (function()
     local Delay: number = 0
@@ -6618,7 +6613,7 @@ end)();]]
     })
 end)();
 
-(function()
+--[[(function()
     local Hook
     local Old
 
@@ -6651,7 +6646,7 @@ end)();
             end
         end
     })
-end)();
+end)();]]
 
 (function()
     local ChestESP
@@ -6800,7 +6795,7 @@ end)();
     })
 end)();
 
-(function()
+--[[(function()
     local Hook = nil
     local NoFall = false
     local Reset = false
@@ -6897,7 +6892,7 @@ end)();
             Reset = value
         end
     })
-end)();
+end)();]]
 
 (function()
     local AutoBallonHeight: number = 0
@@ -7259,7 +7254,7 @@ end)();
     })
 end)();
 
-(function()
+--[[(function()
     local index
 	for i, v in debug.getconstants(GameData.Utils.SwordController.isClickingTooFast) do
 		if v == 'lastSwing' then
@@ -7276,7 +7271,7 @@ end)();
             debug.setconstant(GameData.Utils.SwordController.isClickingTooFast, index, self.Enabled and 0 or old)
         end
     })
-end)();
+end)();]]
 
 (function()
     local SilentAuraData = {
@@ -8638,7 +8633,7 @@ end)();
         table.clear(ExpandedParts)
     end
 
-    local OldRegion = debug.getconstant(GameData.Utils.SwordController.swingSwordInRegion, 6)
+    --[[local OldRegion = debug.getconstant(GameData.Utils.SwordController.swingSwordInRegion, 6)
     local OldAttack = debug.getconstant(GameData.Utils.SwordController.attackEntity, 58)
 
     local Radius
@@ -8648,26 +8643,26 @@ end)();
             break
         end
     end
-    local OldRadius = Radius and debug.getconstant(GameData.Utils.SwordController.getTargetInRegion, Radius)
+    local OldRadius = Radius and debug.getconstant(GameData.Utils.SwordController.getTargetInRegion, Radius)]]
 
     local function Reach()
-        debug.setconstant(GameData.Utils.SwordController.swingSwordInRegion, 6, Size1)
+        --[[debug.setconstant(GameData.Utils.SwordController.swingSwordInRegion, 6, Size1)
 
         if Radius then
             debug.setconstant(GameData.Utils.SwordController.getTargetInRegion, Radius, Size1)
         end
 
-        debug.setconstant(GameData.Utils.SwordController.attackEntity, 58, "damage")
+        debug.setconstant(GameData.Utils.SwordController.attackEntity, 58, "damage")]]
     end
 
     local function Reset()
-        debug.setconstant(GameData.Utils.SwordController.swingSwordInRegion, 6, OldRegion)
+        --[[debug.setconstant(GameData.Utils.SwordController.swingSwordInRegion, 6, OldRegion)
 
         if Radius then
             debug.setconstant(GameData.Utils.SwordController.getTargetInRegion, Radius, OldRadius)
         end
 
-        debug.setconstant(GameData.Utils.SwordController.attackEntity, 58, OldAttack)
+        debug.setconstant(GameData.Utils.SwordController.attackEntity, 58, OldAttack)]]
     end
 
     local Applied = false
@@ -8759,7 +8754,7 @@ end)();
     })
 end)();
 
-(function()
+--[[(function()
     local KeepSprintEnabled = false
     local NamecallHooked = false
 
@@ -8782,7 +8777,7 @@ end)();
             GameData.Utils.Sprint.stopSprinting()
         end
     })
-end)();
+end)();]]
 
 (function()
 	local Enabled

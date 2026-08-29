@@ -77,7 +77,7 @@ end
 --------------------------------------------------
 -- Load on execute
 --------------------------------------------------
-Warning("AntiCheat", "Rival's anticheat is currently active, don't use blatant configurations until an bypass is created!", 4)
+Warning("Night", "No AnticheatBypass is made, your exec is crap", 4)
 
 --------------------------------------------------
 -- XRay
@@ -344,7 +344,7 @@ end)
 --------------------------------------------------
 -- Anticheat Bypass
 --------------------------------------------------
-local anticheatSignals = {
+--[[local anticheatSignals = {
 	hrp.Changed,
 	hrp:GetPropertyChangedSignal("CFrame"),
 	hrp:GetPropertyChangedSignal("Position"),
@@ -467,7 +467,7 @@ ACBypass:Dropdown({
 	CallingFunction = function(self, value)
 		ACBypassTable.BypassMethod = value
 	end,
-})
+})]]
 
 --------------------------------------------------
 -- Auto Win
