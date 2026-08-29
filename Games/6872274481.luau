@@ -46,6 +46,7 @@ local GameData = {
         TeamUpgradesController = Bundler:GetController('TeamUpgradeController'),
         TeamUpgradeMeta = Bundler:GetMeta('TeamUpgradeMeta'),
         Shop = Bundler:GetMeta('Shop'),
+        BlockPlacer = Bundler:GetController('BlockController')
         QueueController = Bundler:GetController('QueueController'),
         ClawHandController = Bundler:GetController('ClawController'),
         SwordController = Bundler:GetController('SwordController'),
@@ -3334,14 +3335,10 @@ end
         local Block = GetBlocks()
         if not Block then return end
 
-        GameData.Utils.Client:Get('PlaceBlock'):CallServerAsync({
-			position = pos,
-			blockType = Block.Type,
-			blockData = 0,
-			mouseBlockInfo = {
-				placementPosition = pos
-			}
-		})
+        ScaffoldData.Data.Placed[Block] = GameData.Utils.BlockPlacer:placeBlock({
+            position = pos,
+            blockType = Block.Type
+        })
     end
 
     local function IsDiagonal()
@@ -7046,14 +7043,11 @@ end)();
                         for _, Pos in next, GetPositions(LocalPlayer.Character.HumanoidRootPart.Position) do
                             local IsBlock = GameData.Utils.BlockEngine:getStore():getBlockAt(GameData.Utils.BlockEngine:getBlockPosition(Pos))
                             if not IsBlock then
-                                GameData.Utils.Client:Get('PlaceBlock'):CallServerAsync({
+                                BlockPlacer:placeBlock({
                                     position = Pos,
-                                    blockType = IsBlock.Name,
-                                    blockData = 0,
-                                    mouseBlockInfo = {
-                                        placementPosition = Pos
-                                    }
+                                    blockType = IsBlock.Type
                                 })
+
                                 task.wait(Delay)
                             end
                         end
@@ -7170,13 +7164,9 @@ end)();
 
             local function PlaceBlock(position: Vector3)
                 local Block = GetBlocks()
-                Client:Get('PlaceBlock'):CallServerAsync({
+                BlockPlacer:placeBlock({
                     position = position,
-                    blockType = Block.Type,
-                    blockData = 0,
-                    mouseBlockInfo = {
-                        placementPosition = position
-                    }
+                    blockType = Block.Type
                 })
             end
 
