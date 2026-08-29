@@ -2093,7 +2093,8 @@ local CanFastHit = false
                     end
 
                     local Sword = GetSword()
-                    if Sword.Item and GameData.Utils.Store:getState().Game.matchState == GameData.Utils.MatchStates.RUNNING and Night:IsAlive(LocalPlayer) then                        
+                    if Sword.Item and GameData.Utils.Store:getState().Game.matchState == GameData.Utils.MatchStates.RUNNING and Night:IsAlive(LocalPlayer) then
+                        print('ok')
                         if KillAuraData.Settings.TriggerButton and not KillAuraData.Data.TriggerHeld then
                             task.wait()
                             return
@@ -2115,8 +2116,10 @@ local CanFastHit = false
                         end
 
                         if KillAuraData.Settings.AttackableCheck then
+                            print('hi')
                             local StunnedUntil = LocalPlayer.Character:GetAttribute("StunnedUntilTime") or 0
                             if StunnedUntil > workspace:GetServerTimeNow() then
+                                print('YO?')
                                 task.wait()
                                 return
                             end
@@ -2146,12 +2149,14 @@ local CanFastHit = false
                                 end
 
                                 if Target.Distance <= KillAuraData.Settings.Range then
+                                    print('im here')
                                     local TargetRoot: BasePart? = Target.Data.Root or Target.Entity.PrimaryPart
                                     if not TargetRoot then
                                         continue
                                     end
 
                                     if not CanAirHit(Target.Entity) then
+                                        print('wallahi')
                                         continue
                                     end
 
@@ -2164,10 +2169,12 @@ local CanFastHit = false
                                     local SyncDelay: number = KillAuraData.Settings.SyncHitTime and math.max(36 - Hitreg, 0) / 36 or 0
 
                                     if tick() < KillAuraData.Data.LastPacket then
+                                        print('gg')
                                         continue
                                     end
 
                                     if not CanHitWithCustomReg() then
+                                        print('fuck')
                                         continue
                                     end
 
@@ -2189,7 +2196,7 @@ local CanFastHit = false
                                         },
                                         weapon = Sword.Item
                                     })
-
+                                    print('fired!')
                                     --TryFastHit(Target, SelfPos, HitPosition)
 
                                     if not HasPlayedSwing then
@@ -3212,17 +3219,11 @@ end)();
 end)();
 
 (function()
-    local Old
     Windows.Movement:CreateModule({
         Name = "Sprint",
         Flag = "Sprint",
         CallingFunction = function(self, enabled: boolean) 
             if enabled then
-                Old = GameData.Utils.Sprint.stopSprinting
-                GameData.Utils.Sprint.stopSprinting = function()
-                    return
-                end
-
                 repeat
                     if not GameData.Utils.Sprint:isSprinting() then
                         GameData.Utils.Sprint:startSprinting()
@@ -3230,7 +3231,6 @@ end)();
                     task.wait()
                 until not self.Enabled
             else
-                GameData.Utils.Sprint.stopSprinting = Old
                 GameData.Utils.Sprint:stopSprinting()
             end
         end
