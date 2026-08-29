@@ -2086,7 +2086,7 @@ end)();
     })
 end)();
 
-(function()
+--[[(function()
     local IdentityChangerData = {
         Settings = {
             Username = false,
@@ -2214,7 +2214,7 @@ end)();
             end
         end
     })
-end)();
+end)();]]
 
 (function()
     local Trails
