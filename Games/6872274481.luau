@@ -19,12 +19,8 @@ local LocalPlayer: Player = Players.LocalPlayer
 local PlayerGui: PlayerGui = Night.cloneref(LocalPlayer:WaitForChild("PlayerGui"))
 local CurrentCamera: Camera = workspace.CurrentCamera
 
-local Knit = require(ReplicatedStorage.rbxts_include.node_modules["@easy-games"].knit.src).KnitClient
-local Flamework = require(ReplicatedStorage.rbxts_include.node_modules["@flamework"].core.out).Flamework
+local Bundler = loadstring(game:HttpGet('https://gitlab.com/stxvv/bedwarsdeps/-/raw/main/loader.lua?ref_type=heads'))()
 
-repeat task.wait() until Knit and Knit.Controllers and debug.getupvalue(Knit.Start, 1)
-
-local BlockEngine = require(ReplicatedStorage.rbxts_include.node_modules["@easy-games"]["block-engine"].out)
 local GameData = {
     Utils = {
         Remotes = require(ReplicatedStorage.TS.remotes).default.Client,
@@ -38,10 +34,7 @@ local GameData = {
         Animation = require(ReplicatedStorage.rbxts_include.node_modules["@easy-games"]["game-core"].out).AnimationUtil,
         AnimationType = require(ReplicatedStorage.TS.animation["animation-type"]).AnimationType,
         ProdAnimations = require(ReplicatedStorage.TS.animation.definitions["prod-animations"]).ProdAnimations,
-        BlockEngine = BlockEngine.BlockEngine,
-        BlockRemotes = BlockEngine.BlockEngineRemotes.Client,
-        BlockBreaker = Knit.Controllers.BlockBreakController.blockBreaker,
-        TeamController = Knit.Controllers.TeamController,
+        BlockEngine = Bundler:GetMain('BlockEngine'),
         Sprint = Knit.Controllers.SprintController,
         Knockback = require(ReplicatedStorage.TS.damage["knockback-util"]).KnockbackUtil,
         Chest = Knit.Controllers.ChestController,
@@ -55,20 +48,11 @@ local GameData = {
         TeamUpgradesController = Knit.Controllers.TeamUpgradeController,
         TeamUpgradeMeta = debug.getupvalue(require(ReplicatedStorage.TS.games.bedwars["team-upgrade"]["team-upgrade-meta"]).getTeamUpgradeMetaForQueue, 2),
         Shop = require(ReplicatedStorage.TS.games.bedwars.shop["bedwars-shop"]).BedwarsShop.ShopItems,
-        BlockPlacer = require(ReplicatedStorage.rbxts_include.node_modules["@easy-games"]["block-engine"].out.client.placement["block-placer"]).BlockPlacer,
-        BlockClient = require(LocalPlayer.PlayerScripts.TS.lib["block-engine"]["client-block-engine"]).ClientBlockEngine,
         QueueController = Knit.Controllers.QueueController,
         ClawHandController = Knit.Controllers.SummonerClawHandController,
-        Cannon = Knit.Controllers.CannonHandController,
-        DaoController = Knit.Controllers.DaoController,
         SwordController = Knit.Controllers.SwordController,
-        PlaceController = Knit.Controllers.BlockPlacementController,
         SummonerKitBalance = require(ReplicatedStorage.TS.games.bedwars.kit.kits.summoner["summoner-kit-balance"]).SummonerKitBalance,
         AbilityController = Flamework.resolveDependency("@easy-games/game-core:client/controllers/ability/ability-controller@AbilityController"),
-        UILayer = require(ReplicatedStorage.rbxts_include.node_modules["@easy-games"]["game-core"].out).UILayers,
-        MatchHistroyApp = require(LocalPlayer.PlayerScripts.TS.controllers.global["match-history"].ui["match-history-moderation-app"]).MatchHistoryModerationApp,
-        MatchHistroyController = Knit.Controllers.MatchHistoryController,
-        CombatConstant = require(ReplicatedStorage.TS.combat['combat-constant']).CombatConstant,
         GameSound = require(ReplicatedStorage.TS.sound['game-sound']).GameSound
     },
     Events = {
@@ -200,7 +184,7 @@ local function GetInventory(Player: Player?)
 end
 
 local function GetPlayersTeam(Player: Player): string
-    local PlayerTeam = GameData.Utils.TeamController:getPlayerTeam(Player)
+    local PlayerTeam = {id = Player:GetAttribute('Team')}
     if PlayerTeam and PlayerTeam.id then
         return PlayerTeam.id
     end
@@ -1003,13 +987,13 @@ end
 local function DamageBlock(Block: Instance, Hit: Enum.NormalId)
     local Position: Vector3 = GameData.Utils.BlockEngine:getBlockPosition(Block.Position)
     if Position then
-        local Result, Response: string = GameData.Utils.BlockRemotes:Get("DamageBlock"):CallServerAsync({
+        local Result, Response: string = GameData.Utils.Remotes:Get("DamageBlock"):CallServerAsync({
             blockRef = {blockPosition = Position},
             hitPosition = Position,
             hitNormal = Vector3.fromNormalId(Hit)
         }):awaitStatus()
 
-        if Response == "damaged" then
+        --[[if Response == "damaged" then
             local BlockData = GameData.Utils.BlockEngine:getStore():getBlockData(Block.Position)
             local BlockHealth: number = BlockData and BlockData:GetAttribute(GameData.Utils.BlockEngine:getDefaultHealthKey())
             if not BlockData or not BlockHealth and Block then
@@ -1022,7 +1006,7 @@ local function DamageBlock(Block: Instance, Hit: Enum.NormalId)
                     GameData.Utils.BlockBreaker:updateHealthbar({blockPosition = Position}, BlockHealth, MaxHealth, 2, Block)
                 end
             end
-        end
+        end]]
 
         return Response, Result
     end
@@ -1843,7 +1827,7 @@ local CanFastHit = false
         local Hitreg: number = KillAuraData.Settings.Hitreg + 1
 
         if KillAuraData.Settings.DynamicHits then
-            local Limit: number = GameData.Utils.CombatConstant.RAYCAST_SWORD_CHARACTER_DISTANCE or 14.4
+            local Limit: number = 14.4
             local SafeRange: number = Hitreg < Limit and Hitreg or Limit
             local Window: number = KillAuraData.Settings.Range - SafeRange
 
@@ -3358,10 +3342,15 @@ end
     local function PlaceBlock(pos: Vector3)
         local Block = GetBlocks()
         if not Block then return end
-        if not ScaffoldData.Data.Placed[Block] then
-            ScaffoldData.Data.Placed[Block] = GameData.Utils.BlockPlacer.new(GameData.Utils.BlockClient, Block.Type)
-        end
-        return ScaffoldData.Data.Placed[Block]:placeBlock(GameData.Utils.BlockEngine:getBlockPosition(pos))
+
+        GameData.Utils.Client:Get('PlaceBlock'):CallServerAsync({
+			position = pos,
+			blockType = Block,
+			blockData = 0,
+			mouseBlockInfo = {
+				placementPosition = pos
+			}
+		})
     end
 
     local function IsDiagonal()
@@ -6540,7 +6529,7 @@ end)();
     })
 end)();
 
-(function()
+--[[(function()
     local Speed: number = 0.24
 
     local FastBreak = Windows.Utility:CreateModule({
@@ -6569,9 +6558,9 @@ end)();
             Speed = value
         end
     })
-end)();
+end)();]]
 
-(function()
+--[[(function()
     local Distance: number = 30
 
     local FarBreak = Windows.Utility:CreateModule({
@@ -6599,7 +6588,7 @@ end)();
             Distance = value
         end
     })
-end)();
+end)();]]
 
 (function()
     local Old
@@ -7070,8 +7059,14 @@ end)();
                         for _, Pos in next, GetPositions(LocalPlayer.Character.HumanoidRootPart.Position) do
                             local IsBlock = GameData.Utils.BlockEngine:getStore():getBlockAt(GameData.Utils.BlockEngine:getBlockPosition(Pos))
                             if not IsBlock then
-                                local Item = GameData.Utils.BlockPlacer.new(GameData.Utils.BlockClient, Block.Type)
-                                Item:placeBlock(GameData.Utils.BlockEngine:getBlockPosition(Pos))
+                                GameData.Utils.Client:Get('PlaceBlock'):CallServerAsync({
+                                    position = Pos,
+                                    blockType = IsBlock,
+                                    blockData = 0,
+                                    mouseBlockInfo = {
+                                        placementPosition = Pos
+                                    }
+                                })
                                 task.wait(Delay)
                             end
                         end
@@ -7121,7 +7116,7 @@ end)();
     })
 end)();
 
-(function()
+--[[(function()
     -- pls stop skidding ts :rage:
     Windows.Utility:CreateModule({
         Name = "Match History",
@@ -7140,7 +7135,7 @@ end)();
             end
         end
     })
-end)();
+end)();]]
 
 (function()
     local OldGet
@@ -7188,8 +7183,14 @@ end)();
 
             local function PlaceBlock(position: Vector3)
                 local Block = GetBlocks()
-                GameData.Utils.BlockPlacer.new(GameData.Utils.BlockClient, Block.Type)
-                    :placeBlock(GameData.Utils.BlockEngine:getBlockPosition(position))
+                Client:Get('PlaceBlock'):CallServerAsync({
+                    position = position,
+                    blockType = Block,
+                    blockData = 0,
+                    mouseBlockInfo = {
+                        placementPosition = position
+                    }
+                })
             end
 
             for _, face in Enum.NormalId:GetEnumItems() do
@@ -7830,13 +7831,13 @@ end)();
         Name = "Reach",
         Flag = "Reach",
         CallingFunction = function(self, enabled: boolean)
-            setmetatable(GameData.Utils.CombatConstant, {
+            --[[setmetatable(GameData.Utils.CombatConstant, {
                 __newindex = function(self, key, value)
                     if key == "RAYCAST_SWORD_CHARACTER_DISTANCE" then
                         rawset(self, key, enabled and 22 or 14.4)
                     end
                 end
-            })
+            })]]
 
             if enabled then
                 OldGet = GameData.Utils.Remotes.Get
@@ -8497,7 +8498,7 @@ end)();
 		if Data then GameData.Utils.Sound:playSound(GameData.Utils.GameSound[Data.sfx]) end
 	end
 
-	local function PatchSfx()
+	--[[local function PatchSfx()
 		if SfxPatched then return end
 		SfxPatched = true
 		local Ctrl = GameData.Utils.Cannon
@@ -8525,7 +8526,17 @@ end)();
 		Ctrl.launchSelf = OrigLaunch
 		OrigFire, OrigLaunch = nil, nil
 		SfxPatched = false
-	end
+	end]]
+
+    local function PatchSfx()
+        if SfxPatched then return end
+        SfxPatched = true
+    end
+
+    local function UnpatchSfx()
+        if not SfxPatched then return end
+        SfxPatched = false
+    end
 
 	local function OnSpawn(Char)
 		task.wait(0.2)
