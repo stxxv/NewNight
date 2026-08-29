@@ -7325,6 +7325,7 @@ end)();]]
                                 local Now = os.clock()
                                 if Now - SilentAuraData.Data.LastClick >= (SilentAuraData.Settings.PerfectHits and 1 / 16 * math.random(2, 5) or SilentAuraData.Settings.ClickDelay) then
                                     local Sword = GetSword()
+                                    if Sword.Item then
                                         GameData.Utils.SwordController:swingSwordAtMouse()
                                         SilentAuraData.Data.LastClick = Now
                                     end
