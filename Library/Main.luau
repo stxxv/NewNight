@@ -626,7 +626,7 @@ do
             if Night.Dev and isfile and isfile(Path) and readfile then
                 loadstring(readfile(Path))()
             else
-                local Success: boolean, Req: string? = pcall(game.HttpGet, game, "https://raw.githubusercontent.com/stxvv/NewNight/refs/heads/main/Games/"..Game..".luau")
+                local Success: boolean, Req: string? = pcall(game.HttpGet, game, "https://raw.githubusercontent.com/stxxv/NewNight/refs/heads/main/Games/"..Game..".luau")
                 if Success and typeof(Req) == "string" and Req ~= "404: Not Found" then
                     loadstring(Req)()
                 end
@@ -645,7 +645,7 @@ do
                 if Night.Dev and isfile and isfile(PremiumPath) and readfile then
                     loadstring(readfile(PremiumPath))()
                 else
-                    local Success: boolean, Req: string? = pcall(game.HttpGet, game, "https://raw.githubusercontent.com/stxvv/NewNight/refs/heads/main/Premium/Games/"..Game..".luau")
+                    local Success: boolean, Req: string? = pcall(game.HttpGet, game, "https://raw.githubusercontent.com/stxxv/NewNight/refs/heads/main/Premium/Games/"..Game..".luau")
                     if Success and typeof(Req) == "string" and Req ~= "404: Not Found" then
                         loadstring(Req)()
                     end
@@ -4102,7 +4102,7 @@ UISettingsWindow:CreateModule({
                     if NightInit.Dev and isfile("NewNight/Loader.luau") then
                         loadstring(readfile("NewNight/Loader.luau"))()
                     else
-                        loadstring(game:HttpGet("https://raw.githubusercontent.com/stxvv/NewNight/refs/heads/main/Loader.luau"))()
+                        loadstring(game:HttpGet("https://raw.githubusercontent.com/stxxv/NewNight/refs/heads/main/Loader.luau"))()
                     end
                 ]])()
             end)
