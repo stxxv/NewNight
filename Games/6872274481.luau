@@ -4065,7 +4065,7 @@ end)();]]
         for i = 1, #Inventory do
             local Item = Inventory[i]
             local Data = GameData.Utils.ItemMeta[Item.itemType]
-            local Source = Data and Data.projectileSource
+            local Source = (Data and Data.projectileSource) or 'arrow'
             if Source then
                 local Ammo = GetAmmo(Source)
                 if Ammo and ProjectileAura.Data.Projectiles[Ammo] then
