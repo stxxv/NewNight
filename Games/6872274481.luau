@@ -3336,7 +3336,7 @@ end
 
         GameData.Utils.Client:Get('PlaceBlock'):CallServerAsync({
 			position = pos,
-			blockType = Block,
+			blockType = Block.Type,
 			blockData = 0,
 			mouseBlockInfo = {
 				placementPosition = pos
@@ -7048,7 +7048,7 @@ end)();
                             if not IsBlock then
                                 GameData.Utils.Client:Get('PlaceBlock'):CallServerAsync({
                                     position = Pos,
-                                    blockType = IsBlock,
+                                    blockType = IsBlock.Name,
                                     blockData = 0,
                                     mouseBlockInfo = {
                                         placementPosition = Pos
@@ -7172,7 +7172,7 @@ end)();
                 local Block = GetBlocks()
                 Client:Get('PlaceBlock'):CallServerAsync({
                     position = position,
-                    blockType = Block,
+                    blockType = Block.Type,
                     blockData = 0,
                     mouseBlockInfo = {
                         placementPosition = position
