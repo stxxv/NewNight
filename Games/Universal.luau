@@ -3595,7 +3595,7 @@ end)();
                     Color.Saturation = -0.3
                     Color.TintColor = Color3.fromRGB(120, 85, 200)
                 elseif Mode == "Ocean" then
-                    loadstring(game:HttpGet("https://raw.githubusercontent.com/stxvv/NewNight/refs/heads/main/Games/Shaders.luau"))()
+                    loadstring(game:HttpGet("https://raw.githubusercontent.com/null-wtf/NewNight/refs/heads/main/Games/Shaders.luau"))()
                 else
                     Lighting.Ambient = Settings.AmbientColor
                     Lighting.Brightness = Settings.Brightness
