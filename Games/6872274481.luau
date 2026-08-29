@@ -3266,7 +3266,7 @@ end)();
             KnockbackValue = value
 
             if Knockback.Enabled then
-                ReplicatedStorage.TS.damage['k'nockback-util']:SetAttribute('ConstantManager_kbDirectionStrength', Base * Scale)
+                ReplicatedStorage.TS.damage['knockback-util']:SetAttribute('ConstantManager_kbDirectionStrength', Base * Scale)
                 ReplicatedStorage.TS.damage['knockback-util']:SetAttribute('ConstantManager_kbUpwardStrength', Upward * Scale)
             end
         end
