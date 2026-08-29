@@ -35,7 +35,7 @@ local GameData = {
         AnimationType = Bundler:GetMeta('AnimationType'),
         ProdAnimations = Bundler:GetMeta('ProdAnimations').ProdAnimations,
         BlockEngine = Bundler:GetMain('BlockEngine'),
-        Sprint = Bundler:GetController('Sprint'),
+        Sprint = Bundler:GetController('SprintController'),
         Knockback = Bundler:GetController('KnockbackUtil'),
         Chest = Bundler:GetController('ChestController'),
         App = Bundler:GetController('AppController'),
@@ -1726,7 +1726,7 @@ local CanFastHit = false
 
         for _, Item in Items do
             local Meta = GameData.Utils.ItemMeta[Item.itemType]
-            local Source = Meta and Meta.projectileSource
+            local Source = (Meta and Meta.projectileSource) or 'arrow'
             local Ammo = Source and GetFastHitAmmo(Source)
 
             if Ammo and KillAuraData.Settings.FastHitsProjectiles[Ammo] then
